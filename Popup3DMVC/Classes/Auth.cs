@@ -76,7 +76,7 @@ namespace Popup3DMVC.Classes
 
 		public static string ComputeHash(string input)
 		{
-			HashAlgorithm algorithm = new MD5CryptoServiceProvider();
+			using HashAlgorithm algorithm = MD5.Create();
 			string salt = "MeowMidiPopup3D";
 			Byte[] inputBytes = Encoding.UTF8.GetBytes(input);
 			Byte[] saltBytes = Encoding.UTF8.GetBytes(salt);

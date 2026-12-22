@@ -18,6 +18,8 @@ namespace Popup3DMVC.Classes
 {
 	public static class Utils
 	{
+		private static readonly HttpClient _http = new HttpClient();
+
 		public class EnderecoCEP
 		{
 			public string cep { get; set; }
@@ -34,51 +36,20 @@ namespace Popup3DMVC.Classes
 			if(!regex.Success)
 				return null;
 
-			EnderecoCEP addr = null;
-			using(HttpClient hc = new HttpClient())
+			// ViaCEP public API (the old Correios HTML search page no longer exists)
+			string json = _http.GetStringAsync($"https://viacep.com.br/ws/{cep}/json/").GetAwaiter().GetResult();
+			dynamic data = JsonConvert.DeserializeObject(json);
+			if(data == null || data.erro != null)
+				return null;
+
+			var addr = new EnderecoCEP
 			{
-				var values = new Dictionary<string, string>
-				{
-					{ "relaxation", cep },
-					{ "tipoCep", "ALL" },
-					{ "semelhante", "N" }
-				};
-
-				var content = new FormUrlEncodedContent(values);
-				var response = hc.PostAsync("http://www.buscacep.correios.com.br/sistemas/buscacep/resultadoBuscaCepEndereco.cfm", content).Result;
-				var responseText = response.Content.ReadAsStringAsync().Result;
-
-				MatchCollection matches = Regex.Matches(responseText, "<td.*?>(.*?)</td>");
-				if(matches.Count == 2)
-				{
-					addr = new EnderecoCEP
-					{
-						cep = cep,
-						cidade = matches[0].Groups[1].Value.Replace("&nbsp;", ""),
-						UF = matches[1].Groups[1].Value.Replace("&nbsp;", ""),
-					};
-				}
-				else if(matches.Count == 4)
-				{
-					string cidade_estado = matches[2].Groups[1].Value.Replace("&nbsp;", "");
-					string[] split = cidade_estado.Split('/');
-					string rua = matches[0].Groups[1].Value.Replace("&nbsp;", "");
-					var rua_match = Regex.Matches(rua, "<a.*?>(.*?)<br><br>.*?</a>");
-					if(rua_match.Count==1)
-					{
-						rua = rua_match[0].Groups[1].Value;
-					}
-
-					addr = new EnderecoCEP
-					{
-						cep = cep,
-						rua = rua,
-						bairro = matches[1].Groups[1].Value.Replace("&nbsp;", ""),
-						cidade = split[0],
-						UF = split[1]
-					};
-				}
-			}
+				cep = cep,
+				rua = (string)data.logradouro,
+				bairro = (string)data.bairro,
+				cidade = (string)data.localidade,
+				UF = (string)data.uf,
+			};
 			return addr;
 		}
 
@@ -90,9 +61,7 @@ namespace Popup3DMVC.Classes
 		public static GeoCoordinate BuscaCoordEnd(string cidade, string rua, string bairro, string numero, string estado)
 		{
 			string param = Uri.EscapeDataString($"{rua}, {numero}, {bairro}, {cidade}, {estado}");
-			WebRequest request = WebRequest.Create("https://maps.google.com/maps/api/geocode/json?key=AIzaSyB2Lvl1LA5WQN7-_B4XZiGhnmFLeYtRrek&address=" + param);
-			StreamReader reader = new StreamReader(request.GetResponse().GetResponseStream());
-			string responseText = reader.ReadToEnd();
+			string responseText = _http.GetStringAsync("https://maps.google.com/maps/api/geocode/json?key=AIzaSyB2Lvl1LA5WQN7-_B4XZiGhnmFLeYtRrek&address=" + param).GetAwaiter().GetResult();
 
 			dynamic json = JsonConvert.DeserializeObject(responseText);
 			if(json.results.Count != 0)

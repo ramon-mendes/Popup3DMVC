@@ -7,6 +7,8 @@ using Popup3DMVC.Classes;
 using Popup3DMVC.DAL;
 using Popup3DMVC.Models;
 
+[assembly: DoNotParallelize]
+
 namespace UnitTestProject
 {
     [TestClass]

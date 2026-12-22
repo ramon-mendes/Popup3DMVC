@@ -53,19 +53,13 @@ namespace Popup3DMVC
 		{
 			_env = env;
 
-			//if(env.IsDevelopment())
-			if(true)
-			{
-				app.UseStatusCodePages();
-				//app.UseBrowserLink();
-				app.UseDeveloperExceptionPage();
-			}
-			else
-			{
-				app.UseExceptionHandler("/Home/Error");
-				app.UseHsts();
-				app.UseHttpsRedirection();
-			}
+			// Developer exception page is always on, in every environment.
+			// Production pipeline, to restore under env.IsDevelopment():
+			//   app.UseExceptionHandler("/Home/Error");
+			//   app.UseHsts();
+			//   app.UseHttpsRedirection();
+			app.UseStatusCodePages();
+			app.UseDeveloperExceptionPage();
 
 			app.UseStaticFiles();
 			app.UseRouting();
