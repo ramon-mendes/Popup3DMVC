@@ -10,6 +10,7 @@ using Microsoft.AspNetCore.HttpsPolicy;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using FluentValidation;
 using Popup3DMVC.Classes;
 
@@ -17,15 +18,15 @@ namespace Popup3DMVC
 {
 	public class Startup
 	{
-		public static IHostingEnvironment _env { get; private set; }
+		public static IWebHostEnvironment _env { get; private set; }
 		public IConfiguration Configuration { get; }
 
-		public Startup(IConfiguration configuration, IHostingEnvironment env, IServiceProvider serviceProvider)
+		public Startup(IConfiguration configuration, IWebHostEnvironment env)
 		{
 			CultureInfo.DefaultThreadCurrentCulture = CultureInfo.CurrentCulture =
 			CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.CurrentUICulture = new CultureInfo("en-us");
 
-			ValidatorOptions.LanguageManager.Culture = new CultureInfo("pt-br");
+			ValidatorOptions.Global.LanguageManager.Culture = new CultureInfo("pt-br");
 
 			Configuration = configuration;
 		}
@@ -41,14 +42,14 @@ namespace Popup3DMVC
             });*/
 
 
-			services.AddMvc();//.SetCompatibilityVersion(CompatibilityVersion.Version_2_1);
+			services.AddControllersWithViews().AddNewtonsoftJson();
 			services.AddDistributedMemoryCache();
 			services.AddSession();
 			services.AddScoped<IViewRenderService, ViewRenderService>();
 		}
 
 		// This method gets called by the runtime. Use this method to configure the HTTP request pipeline.
-		public void Configure(IApplicationBuilder app, IHostingEnvironment env)
+		public void Configure(IApplicationBuilder app, IWebHostEnvironment env)
 		{
 			_env = env;
 
@@ -67,14 +68,15 @@ namespace Popup3DMVC
 			}
 
 			app.UseStaticFiles();
+			app.UseRouting();
 			app.UseSession();
 			//app.UseCookiePolicy();
 
-			app.UseMvc(routes =>
+			app.UseEndpoints(endpoints =>
 			{
-				routes.MapRoute(
+				endpoints.MapControllerRoute(
 					name: "default",
-					template: "{controller=Home}/{action=Index}/{id?}");
+					pattern: "{controller=Home}/{action=Index}/{id?}");
 			});
 		}
 

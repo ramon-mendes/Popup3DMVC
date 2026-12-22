@@ -1,6 +1,6 @@
 using System.Linq;
-using Microsoft.AspNetCore;
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.Extensions.Hosting;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using Popup3DMVC;
 using Popup3DMVC.Classes;
@@ -12,11 +12,11 @@ namespace UnitTestProject
     [TestClass]
     public class UnitTest1
     {
-		public static IWebHost BuildWebHost() =>
-			WebHost.CreateDefaultBuilder()
+		public static IHost BuildWebHost() =>
+			Host.CreateDefaultBuilder()
 				.UseContentRoot("D:\\Popup3DMVC\\Popup3DMVC")
 				.UseEnvironment("development")
-				.UseStartup<Startup>()
+				.ConfigureWebHostDefaults(web => web.UseStartup<Startup>())
 				.Build();
 
 		[TestMethod]
@@ -33,8 +33,8 @@ namespace UnitTestProject
 				};
 				model.valor_total = 200;
 				model.Checkout.FillDemoAddrData();
-				model.Checkout.nome = "Joao Bosco";
-				model.Checkout.email = "joao@bosco.com";
+				model.Checkout.Nome = "Joao Bosco";
+				model.Checkout.Email = "joao@bosco.com";
 
 				PagSeguro.GenerateToken(model);
 			}

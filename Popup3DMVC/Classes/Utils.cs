@@ -6,7 +6,7 @@ using System.Net.Http;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
-using System.Device.Location;
+using GeoCoordinatePortable;
 using System.Web;
 using System.IO;
 using Newtonsoft.Json;
